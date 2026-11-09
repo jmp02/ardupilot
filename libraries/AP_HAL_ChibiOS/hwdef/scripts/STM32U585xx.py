@@ -30,8 +30,6 @@ mcu = {
     'DEFINES' : {
         'STM32U5' : '1',
         'HAL_WITH_MCU_MONITORING' : '1',
-        # ESC passthrough (BLHeli) on GPDMA is untested: needs an ESC
-        'HAL_SERIAL_ESC_COMM_ENABLED' : '0',
     },
 
     # Cortex-M33 with single precision FPU
