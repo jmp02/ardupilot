@@ -103,6 +103,19 @@ bool AP_Baro_BMP581::init()
         return false;
     }
 
+    // soft reset: the POR flag checked below is cleared when it is read, so
+    // without a power cycle (e.g. after a reboot of the autopilot) the sensor
+    // would not be found again. The reset sets it again
+    _dev->write_register(BMP581_REG_CMD, 0xB6);
+    hal.scheduler->delay(5);
+    if (_dev->bus_type() == AP_HAL::Device::BUS_TYPE_SPI) {
+        // the reset returns the interface to I2C mode; a read selects SPI again
+        _dev->read_registers(BMP581_REG_CHIP_ID, &whoami, 1);
+    }
+    if (!_dev->read_registers(BMP581_REG_CHIP_ID, &whoami, 1) || whoami != BMP581_ID) {
+        return false;
+    }
+
     uint8_t status;
     if (!_dev->read_registers(BMP581_REG_STATUS, &status, 1)) {
         return false;
