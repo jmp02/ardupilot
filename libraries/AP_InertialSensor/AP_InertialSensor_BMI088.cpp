@@ -59,8 +59,18 @@
 #define ACCEL_BACKEND_SAMPLE_RATE   1600
 #define GYRO_BACKEND_SAMPLE_RATE    2000
 
-const uint32_t ACCEL_BACKEND_PERIOD_US = 1000000UL / ACCEL_BACKEND_SAMPLE_RATE;
-const uint32_t GYRO_BACKEND_PERIOD_US = 1000000UL / GYRO_BACKEND_SAMPLE_RATE;
+// how often the FIFOs are read. Each read is two bus transfers; reading at half the
+// sample rate takes two samples per read and halves the bus and CPU load, which
+// matters on slower MCUs. The FIFOs hold far more than the 8 frames read at a time
+#ifndef AP_INERTIALSENSOR_BMI088_ACCEL_POLL_HZ
+#define AP_INERTIALSENSOR_BMI088_ACCEL_POLL_HZ ACCEL_BACKEND_SAMPLE_RATE
+#endif
+#ifndef AP_INERTIALSENSOR_BMI088_GYRO_POLL_HZ
+#define AP_INERTIALSENSOR_BMI088_GYRO_POLL_HZ GYRO_BACKEND_SAMPLE_RATE
+#endif
+
+const uint32_t ACCEL_BACKEND_PERIOD_US = 1000000UL / AP_INERTIALSENSOR_BMI088_ACCEL_POLL_HZ;
+const uint32_t GYRO_BACKEND_PERIOD_US = 1000000UL / AP_INERTIALSENSOR_BMI088_GYRO_POLL_HZ;
 
 extern const AP_HAL::HAL& hal;
 

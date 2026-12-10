@@ -251,7 +251,13 @@ void AP_InertialSensor_LSM6DSV::start()
     if (_fast_sampling) {
         _backend_rate_hz = calculate_backend_rate(LSM6DSV_DEFAULT_BACKEND_RATE_HZ);
     }
+    // the FIFO is read in bursts, so it can be polled slower than the sample rate
+    // (fewer bus transfers, less CPU on slow MCUs)
+#ifdef AP_INERTIALSENSOR_LSM6DSV_MAX_POLL_HZ
+    _backend_period_us = 1000000UL / MIN(_backend_rate_hz, uint16_t(AP_INERTIALSENSOR_LSM6DSV_MAX_POLL_HZ));
+#else
     _backend_period_us = 1000000UL / _backend_rate_hz;
+#endif
 
     DevTypes devtype = DEVTYPE_INS_LSM6DSV16X;
     switch (_lsm6dsv_type) {
