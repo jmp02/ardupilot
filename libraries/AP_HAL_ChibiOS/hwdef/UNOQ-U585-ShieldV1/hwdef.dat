@@ -68,7 +68,13 @@ define HAL_OS_FATFS_IO 1
 
 # IMUs: rotations to be set from the bench (flat + tilt) once the board orientation is fixed
 IMU BMI088 SPI:bmi088_a SPI:bmi088_g ROTATION_NONE
+# read the BMI088 FIFOs at half the sample rate (two samples per read): halves its SPI transfers, the largest
+# single CPU cost on the U5 after the EKF (load 45 % -> see Flight Computer M09 log 2026-12-09)
+define AP_INERTIALSENSOR_BMI088_GYRO_POLL_HZ 1000
+define AP_INERTIALSENSOR_BMI088_ACCEL_POLL_HZ 800
 IMU LSM6DSV SPI:lsm6dsv ROTATION_NONE
+# LSM6DSV16X: 1 kHz samples read at 500 Hz (two per FIFO burst)
+define AP_INERTIALSENSOR_LSM6DSV_MAX_POLL_HZ 500
 
 # baros: BMP581 on SPI1, DPS368 on I2C4 (DPS310 driver)
 BARO BMP581 SPI:bmp581
