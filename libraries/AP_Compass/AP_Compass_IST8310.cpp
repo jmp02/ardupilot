@@ -130,6 +130,10 @@ bool AP_Compass_IST8310::init()
     hal.scheduler->delay(10);
 
     uint8_t whoami;
+    // the first read after the reset can return the register written last
+    // (CNTL2) instead of WAI: seen on STM32U585 with an M10 GPS module's
+    // IST8310, where the probe failed on every boot. Discard it
+    _dev->read_registers(WAI_REG, &whoami, 1);
     if (!_dev->read_registers(WAI_REG, &whoami, 1) ||
         whoami != DEVICE_ID) {
         // not an IST8310
