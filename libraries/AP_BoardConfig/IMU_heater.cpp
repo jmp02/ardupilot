@@ -31,6 +31,19 @@ extern const AP_HAL::HAL& hal;
 #define HAL_HEATER_GPIO_ON 1
 #endif
 
+// output the heater duty cycle to the local pin(s). Use a random sequence
+// to prevent a periodic change to magnetic field
+void AP_BoardConfig::set_heater_gpio()
+{
+#if defined(HAL_HEATER_GPIO_PIN)
+    bool heater_on = (get_random16() < uint32_t(heater.output) * 0xFFFFU / 100U);
+    hal.gpio->write(HAL_HEATER_GPIO_PIN, heater_on?HAL_HEATER_GPIO_ON : !HAL_HEATER_GPIO_ON);
+#if defined(HAL_HEATER2_GPIO_PIN)
+    hal.gpio->write(HAL_HEATER2_GPIO_PIN, heater_on?HAL_HEATER_GPIO_ON : !HAL_HEATER_GPIO_ON);
+#endif
+#endif
+}
+
 void AP_BoardConfig::set_imu_temp(float current)
 {
     int8_t target = heater.imu_target_temperature.get();
@@ -60,15 +73,7 @@ void AP_BoardConfig::set_imu_temp(float current)
     // update at 10Hz
     uint32_t now = AP_HAL::millis();
     if (now - heater.last_update_ms < 100) {
-#if defined(HAL_HEATER_GPIO_PIN)
-        // output as duty cycle to local pin. Use a random sequence to
-        // prevent a periodic change to magnetic field
-        bool heater_on = (get_random16() < uint32_t(heater.output) * 0xFFFFU / 100U);
-        hal.gpio->write(HAL_HEATER_GPIO_PIN, heater_on?HAL_HEATER_GPIO_ON : !HAL_HEATER_GPIO_ON);
-#if defined(HAL_HEATER2_GPIO_PIN)
-        hal.gpio->write(HAL_HEATER2_GPIO_PIN, heater_on?HAL_HEATER_GPIO_ON : !HAL_HEATER_GPIO_ON);
-#endif
-#endif
+        set_heater_gpio();
         return;
     }
     float dt = (now - heater.last_update_ms) * 0.001;
@@ -112,6 +117,11 @@ void AP_BoardConfig::set_imu_temp(float current)
                     double(heater.output),
                     double(avg));
 #endif
+
+    // also drive the pin on the update itself: an IMU that publishes its
+    // temperature at 10Hz or less (BMI088: every 100 accel samples) never
+    // gets a call inside the 100ms window above
+    set_heater_gpio();
 
 #if HAL_WITH_IO_MCU
     if (io_enabled()) {
