@@ -92,8 +92,14 @@ PB4 TIM3_CH1 TIM3 PWM(3) GPIO(52) BIDIR
 PB1 TIM3_CH4 TIM3 PWM(4) GPIO(53) BIDIR
 PB0 TIM3_CH3 TIM3 PWM(5) GPIO(54)
 
-# IMU heater (D12 = PB14, low-side AO3400A, R25 100k pull-down): held off as a plain GPIO for bring-up
+# IMU heater (D12 = PB14, low-side AO3400A, R25 100k pull-down) under the BMI088 + LSM6DSV16X island. ArduPilot's PI
+# loop on IMU 0 (BMI088) temperature, random-sequence duty on the pin at loop rate (BRD_HEAT_TARG, -1 = off)
 PB14 HEATER_EN OUTPUT LOW GPIO(80)
+define HAL_HAVE_IMU_HEATER 1
+define HAL_HEATER_GPIO_PIN 80
+define HAL_IMU_TEMP_DEFAULT 45
+define HAL_IMUHEAT_P_DEFAULT 50
+define HAL_IMUHEAT_I_DEFAULT 0.07
 
 define HAL_BRD_OPTIONS_DEFAULT (BOARD_OPTION_WATCHDOG | BOARD_OPTION_DEBUG_ENABLE)
 
